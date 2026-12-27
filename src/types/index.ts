@@ -179,8 +179,10 @@ export interface OllamaSettings {
   availableModels: string[];
   /** Optional Google AI Studio Gemini API Key (stored locally in browser localStorage only) */
   geminiApiKey?: string;
-  /** Preferred Gemini free-tier model (default: gemini-2.5-flash) */
+  /** Preferred Gemini model (default: gemini-4-hydrogen) */
   geminiModel?: string;
+  /** Live models discovered from GET /v1beta/models?key=... */
+  availableGeminiModels?: string[];
   /** Epoch ms until which Gemini is on cooldown after HTTP 429 / free-quota limit */
   geminiCooldownUntil?: number;
   /** Human-readable reason for the latest Gemini fallback */

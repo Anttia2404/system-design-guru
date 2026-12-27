@@ -167,7 +167,7 @@ export function App() {
   const topbarAiLabel = hasGeminiKey
     ? geminiInCooldown
       ? `Ollama (Dự phòng)`
-      : `Gemini · ${(state.aiSettings.geminiModel || '2.5-flash').replace(/^gemini-/, '')}`
+      : `Gemini · ${(state.aiSettings.geminiModel || '4-hydrogen').replace(/^gemini-/, '')}`
     : state.aiSettings.selectedModel || 'Ollama Online';
 
   return (

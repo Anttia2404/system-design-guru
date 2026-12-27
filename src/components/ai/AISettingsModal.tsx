@@ -13,7 +13,11 @@ import {
 } from 'lucide-react';
 import { OllamaSettings } from '../../types';
 import { checkOllamaAndFetchModels, pickRecommendedModel } from '../../services/ollama';
-import { GEMINI_MODELS, testGeminiConnection } from '../../services/aiRouter';
+import {
+  GEMINI_MODELS,
+  fetchGeminiModels,
+  testGeminiConnection,
+} from '../../services/aiRouter';
 import { DEFAULT_GEMINI_MODEL, DEFAULT_OLLAMA_BASE_URL } from '../../hooks/useAppStore';
 
 export type OllamaConnectionState = 'idle' | 'checking' | 'online' | 'offline';
@@ -56,14 +60,31 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({
   const handleTestGemini = async () => {
     setTestingGemini(true);
     setGeminiTestFeedback(null);
-    const model = settings.geminiModel || DEFAULT_GEMINI_MODEL;
-    const res = await testGeminiConnection(settings.geminiApiKey ?? '', model);
+    const key = settings.geminiApiKey ?? '';
+    const currentModel = settings.geminiModel || DEFAULT_GEMINI_MODEL;
+
+    // 1. Auto-discover all live Gemini models available for this API key
+    const listRes = await fetchGeminiModels(key);
+    let modelToTest = currentModel;
+    if (listRes.ok && listRes.models.length > 0) {
+      const liveIds = listRes.models.map((m) => m.id);
+      if (!liveIds.includes(modelToTest)) {
+        modelToTest = liveIds[0];
+      }
+      onUpdateSettings({
+        availableGeminiModels: liveIds,
+        geminiModel: modelToTest,
+      });
+    }
+
+    // 2. Run a tiny generateContent ping on the selected model
+    const res = await testGeminiConnection(key, modelToTest);
     setTestingGemini(false);
     if (res.ok) {
       onUpdateSettings({ geminiCooldownUntil: 0, geminiCooldownReason: '' });
       setGeminiTestFeedback({
         ok: true,
-        msg: `Kết nối Gemini (${model}) thành công! Chatbot sẽ ưu tiên dùng Gemini.`,
+        msg: `Kết nối Gemini (${modelToTest}) thành công!${listRes.ok && listRes.models.length > 0 ? ` Đã tải ${listRes.models.length} model khả dụng từ Google AI Studio.` : ''}`,
       });
     } else {
       setGeminiTestFeedback({
@@ -72,6 +93,26 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({
       });
     }
   };
+
+  // Merge curated recommended free-tier models with any extra live-discovered models
+  const mergedGeminiOptions = (() => {
+    const seen = new Set<string>();
+    const list: { id: string; label: string }[] = [];
+    for (const m of GEMINI_MODELS) {
+      seen.add(m.id);
+      list.push(m);
+    }
+    for (const liveId of settings.availableGeminiModels ?? []) {
+      if (!seen.has(liveId)) {
+        seen.add(liveId);
+        list.push({ id: liveId, label: `${liveId} (Live từ Google AI Studio)` });
+      }
+    }
+    if (settings.geminiModel && !seen.has(settings.geminiModel)) {
+      list.unshift({ id: settings.geminiModel, label: settings.geminiModel });
+    }
+    return list;
+  })();
 
   const handleTestAndLoadOllama = async () => {
     setTestingOllama(true);
@@ -181,16 +222,21 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({
                   className="h-9 px-3 rounded bg-[#e74c3c] hover:bg-[#d63d2d] disabled:opacity-45 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${testingGemini ? 'animate-spin' : ''}`} />
-                  Kiểm tra
+                  Kiểm tra &amp; Tải Model
                 </button>
               </div>
             </div>
 
-            {/* Gemini Model Select */}
+            {/* Gemini Model Select + Custom Input Support */}
             <div className="space-y-1.5">
-              <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#7f8c8d]">
-                Model Gemini
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#7f8c8d]">
+                  Model Gemini ({mergedGeminiOptions.length} lựa chọn)
+                </label>
+                <span className="font-mono text-[10px] text-[#e74c3c]">
+                  {settings.geminiModel || DEFAULT_GEMINI_MODEL}
+                </span>
+              </div>
               <select
                 value={settings.geminiModel || DEFAULT_GEMINI_MODEL}
                 onChange={(e) =>
@@ -202,7 +248,7 @@ export const AISettingsModal: React.FC<AISettingsModalProps> = ({
                 }
                 className="w-full h-9 px-3 rounded border border-[#eeeeee] dark:border-[#3f444d] bg-[#fafafa] dark:bg-[#25282c] text-xs font-medium text-[#212529] dark:text-white focus:outline-none focus:border-[#e74c3c]"
               >
-                {GEMINI_MODELS.map((m) => (
+                {mergedGeminiOptions.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.label}
                   </option>

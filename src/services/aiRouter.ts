@@ -3,12 +3,89 @@ import { DEFAULT_GEMINI_MODEL } from '../hooks/useAppStore';
 import { streamOllamaChat } from './ollama';
 
 export const GEMINI_MODELS = [
-  { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Khuyên dùng · Nhanh & thông minh)' },
-  { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite (Nhiều lượt free / ngày nhất)' },
-  { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash (Ổn định)' },
+  { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Mặc định · Free Tier mạnh & mới nhất)' },
+  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (Free Tier · Mạnh về System Design & Code)' },
+  { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (Free Tier · Nhiều lượt gọi/ngày nhất)' },
+  { id: 'gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro Preview (Suy luận sâu · Giới hạn free thấp hơn)' },
+  { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Tự định tuyến sang dòng mới nhất)' },
+  { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Legacy · Tương thích cũ)' },
+  { id: 'gemini-4-neon', label: 'Gemini 4 Neon (Paid Tier · Frontier tốc độ cao)' },
+  { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon (Paid Tier · Suy luận cao cấp nhất)' },
 ];
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+
+export interface GeminiModelInfo {
+  id: string;
+  displayName: string;
+}
+
+/**
+ * Fetch live generateContent-capable Gemini models available for the user's API key
+ * so they can always pick the newest & strongest model Google has released.
+ */
+export async function fetchGeminiModels(
+  apiKey: string,
+  timeoutMs = 10_000
+): Promise<{ ok: boolean; models: GeminiModelInfo[]; error?: string }> {
+  const key = apiKey.trim();
+  if (!key) return { ok: false, models: [], error: 'Chưa nhập Gemini API Key.' };
+
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${GEMINI_API_BASE}?key=${encodeURIComponent(key)}&pageSize=100`, {
+      method: 'GET',
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      return { ok: false, models: [], error: `HTTP ${res.status}` };
+    }
+    const data = (await res.json()) as {
+      models?: {
+        name?: string;
+        displayName?: string;
+        supportedGenerationMethods?: string[];
+      }[];
+    };
+    const raw = Array.isArray(data.models) ? data.models : [];
+    const filtered = raw
+      .filter(
+        (m) =>
+          m.name &&
+          /^models\/gemini-/i.test(m.name) &&
+          !/embedding|imagen|veo|tts|audio-only|aqa/i.test(m.name) &&
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent')
+      )
+      .map((m) => ({
+        id: m.name!.replace(/^models\//, ''),
+        displayName: m.displayName || m.name!.replace(/^models\//, ''),
+      }));
+
+    // Rank strongest free-tier & latest generation models first
+    const score = (id: string): number => {
+      if (/^gemini-4-hydrogen/i.test(id)) return 100;
+      if (/^gemini-3\.8-flash/i.test(id)) return 95;
+      if (/^gemini-3\.5-flash/i.test(id)) return 90;
+      if (/^gemini-3\.1-pro/i.test(id)) return 88;
+      if (/^gemini-3\.1-flash-lite/i.test(id)) return 85;
+      if (/^gemini-3/i.test(id)) return 80;
+      if (/^gemini-4-neon/i.test(id)) return 76;
+      if (/^gemini-4-carbon/i.test(id)) return 74;
+      if (/^gemini-2\.5-pro/i.test(id)) return 70;
+      if (/^gemini-2\.5-flash/i.test(id)) return 65;
+      return 30;
+    };
+
+    filtered.sort((a, b) => score(b.id) - score(a.id) || b.id.localeCompare(a.id));
+    return { ok: true, models: filtered };
+  } catch {
+    return { ok: false, models: [], error: 'Không thể tải danh sách model từ Gemini API.' };
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
 
 export class GeminiQuotaError extends Error {
   status: number;
