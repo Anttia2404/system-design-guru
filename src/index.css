@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "PT Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Fira Code", Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #444444;
+    line-height: 1.6;
+  }
+
+  .dark body {
+    background-color: #1c1e21;
+    color: #d8dce0;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+  }
+}
+
+/* Refactoring.Guru signature inline code pill */
+.rg-code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: #eeeeee;
+  color: #212529;
+  padding: 1px 6px;
+  border-radius: 3px;
+  box-shadow: 0 1px 1px #cccccc;
+}
+
+.dark .rg-code {
+  background-color: #2c3035;
+  color: #f1f3f5;
+  box-shadow: 0 1px 1px #111315;
+}
+
+/* Refactoring.Guru signature dotted crimson blockquote */
+.rg-blockquote {
+  border-left: 3px dotted #e74c3c;
+  padding: 0.5rem 0 0.5rem 1.25rem;
+  color: #444444;
+}
+
+.dark .rg-blockquote {
+  border-left-color: #ea6153;
+  color: #ced4da;
+}
+
+/* Refactoring.Guru signature coral-underlined prose link */
+.rg-link {
+  color: #444444;
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 #f29f97;
+  transition: color 140ms ease, box-shadow 140ms ease;
+}
+
+.rg-link:hover {
+  color: #ea6153;
+  box-shadow: inset 0 -2px 0 #ea6153;
+}
+
+.dark .rg-link {
+  color: #f1f3f5;
+  box-shadow: inset 0 -2px 0 rgba(231, 76, 60, 0.55);
+}
+
+.dark .rg-link:hover {
+  color: #f28b82;
+  box-shadow: inset 0 -2px 0 #f28b82;
+}
+
+/* Clean Refactoring.Guru editorial canvas for diagrams & interactive visuals */
+.dot-grid {
+  background-color: #ffffff;
+}
+
+.dark .dot-grid {
+  background-color: #202327;
+}
+
+/* Gentle animated dashed flow arrows for interactive Refactoring.Guru SVG figures */
+@keyframes rg-dash-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+.rg-flow-dash {
+  stroke-dasharray: 6 5;
+  animation: rg-dash-flow 1.2s linear infinite;
+}
+
+/* Brand coral accent for range sliders */
+input[type="range"] {
+  accent-color: #e74c3c;
+}
+
+/* Clean minimal scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d0d5da;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #aeb5bc;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #3a3f46;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4f5660;
+}

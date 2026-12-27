@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" fill="none">
+  <rect width="640" height="480" fill="#ffffff"/>
+  <!-- Subtle ground line -->
+  <line x1="68" y1="372" x2="572" y2="372" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Top Center: Cloud Storage Vault -->
+  <g stroke="#2c3e50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M226 176 H414 A42 42 0 0 0 414 96 A62 62 0 0 0 296 76 A48 48 0 0 0 226 176 Z" fill="#dfe7ef"/>
+    <!-- 4 Stored Blocks inside Cloud (1 updated coral block) -->
+    <rect x="248" y="126" width="32" height="32" rx="5" fill="#ffffff"/>
+    <rect x="288" y="126" width="32" height="32" rx="5" fill="#a8e6cf"/>
+    <rect x="328" y="126" width="32" height="32" rx="5" fill="#e74c3c"/>
+    <rect x="368" y="126" width="32" height="32" rx="5" fill="#f6c667"/>
+    <!-- Tiny check marks on unchanged blocks -->
+    <path d="M258 142 L263 147 L272 137" stroke-width="2.4"/>
+    <path d="M298 142 L303 147 L312 137" stroke-width="2.4"/>
+    <path d="M378 142 L383 147 L392 137" stroke-width="2.4"/>
+  </g>
+
+  <!-- Left: Laptop with Chunked File (4 blocks, ONLY 1 coral modified block flying up!) -->
+  <g stroke="#2c3e50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="86" y="246" width="136" height="96" rx="8" fill="#dfe7ef"/>
+    <rect x="96" y="256" width="116" height="76" rx="4" fill="#ffffff"/>
+    <path d="M68 342 L240 342 L230 356 L78 356 Z" fill="#cbd5e1"/>
+    <!-- 3 unchanged blocks sitting in laptop -->
+    <rect x="108" y="274" width="24" height="24" rx="4" fill="#dfe7ef"/>
+    <rect x="138" y="274" width="24" height="24" rx="4" fill="#a8e6cf"/>
+    <rect x="168" y="274" width="24" height="24" rx="4" fill="#f6c667"/>
+    <!-- Dashed slot where modified block lifted out -->
+    <rect x="138" y="302" width="24" height="22" rx="4" stroke="#e74c3c" stroke-dasharray="4 3" fill="#fef5f4"/>
+  </g>
+
+  <!-- Floating Coral Delta Block uploading along dashed arc -->
+  <path d="M164 252 Q196 170 250 158" stroke="#e74c3c" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>
+  <path d="M242 151 L254 157 L245 167" stroke="#e74c3c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(184, 184) rotate(-12)" stroke="#2c3e50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="0" y="0" width="32" height="32" rx="5" fill="#e74c3c"/>
+    <path d="M16 23 L16 10" stroke="#ffffff" stroke-width="2.6"/>
+    <path d="M10 15 L16 9 L22 15" stroke="#ffffff" stroke-width="2.6"/>
+  </g>
+
+  <!-- Sync Down Arrows from Cloud to Tablet & Phone on Right -->
+  <path d="M402 178 Q448 206 462 246" stroke="#2c3e50" stroke-width="2.8" stroke-dasharray="6 5" stroke-linecap="round"/>
+  <path d="M453 240 L463 249 L469 236" stroke="#2c3e50" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M424 166 Q514 196 532 258" stroke="#2c3e50" stroke-width="2.8" stroke-dasharray="6 5" stroke-linecap="round"/>
+  <path d="M523 251 L533 261 L539 248" stroke="#2c3e50" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right: Tablet receiving Delta Block -->
+  <g stroke="#2c3e50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="418" y="262" width="84" height="94" rx="8" fill="#dfe7ef"/>
+    <rect x="427" y="272" width="66" height="72" rx="3" fill="#ffffff"/>
+    <rect x="436" y="284" width="20" height="20" rx="3" fill="#dfe7ef"/>
+    <rect x="462" y="284" width="20" height="20" rx="3" fill="#a8e6cf"/>
+    <rect x="436" y="310" width="20" height="20" rx="3" fill="#e74c3c"/>
+    <rect x="462" y="310" width="20" height="20" rx="3" fill="#f6c667"/>
+  </g>
+
+  <!-- Far Right: Smartphone receiving Delta Block -->
+  <g stroke="#2c3e50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="518" y="278" width="48" height="78" rx="8" fill="#dfe7ef"/>
+    <rect x="524" y="286" width="36" height="58" rx="3" fill="#ffffff"/>
+    <rect x="530" y="294" width="11" height="11" rx="2" fill="#a8e6cf"/>
+    <rect x="544" y="294" width="11" height="11" rx="2" fill="#e74c3c"/>
+    <rect x="530" y="310" width="11" height="11" rx="2" fill="#dfe7ef"/>
+    <rect x="544" y="310" width="11" height="11" rx="2" fill="#f6c667"/>
+    <circle cx="542" cy="350" r="2.2" fill="#2c3e50"/>
+  </g>
+</svg>
