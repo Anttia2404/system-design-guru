@@ -13,18 +13,14 @@ const STORAGE_KEY = 'sds_alex_xu_studio_v1';
 export const DEFAULT_OLLAMA_BASE_URL = 'http://154.66.198.247:11434';
 export const DEFAULT_OLLAMA_MODEL =
   'huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M';
-export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
-
-const ENV_GEMINI_KEY =
-  (import.meta.env?.VITE_GEMINI_API_KEY as string | undefined)?.trim() ?? '';
 
 export const DEFAULT_AI_SETTINGS: OllamaSettings = {
   baseUrl: DEFAULT_OLLAMA_BASE_URL,
   useViteProxy: true,
   selectedModel: DEFAULT_OLLAMA_MODEL,
   availableModels: [],
-  geminiApiKey: ENV_GEMINI_KEY,
-  geminiModel: DEFAULT_GEMINI_MODEL,
+  geminiApiKey: '',
+  geminiModel: '',
   availableGeminiModels: [],
   geminiCooldownUntil: 0,
   geminiCooldownReason: '',
@@ -89,21 +85,11 @@ function loadInitialState(): StoredState {
         availableModels: Array.isArray(parsed.aiSettings?.availableModels)
           ? parsed.aiSettings.availableModels
           : [],
-        geminiApiKey: parsed.aiSettings?.geminiApiKey?.trim() || ENV_GEMINI_KEY,
-        geminiModel:
-          parsed.aiSettings?.geminiModel &&
-          parsed.aiSettings.geminiModel !== 'gemini-2.5-flash' &&
-          parsed.aiSettings.geminiModel !== 'gemini-4-hydrogen'
-            ? parsed.aiSettings.geminiModel
-            : DEFAULT_GEMINI_MODEL,
-        availableGeminiModels: Array.isArray(parsed.aiSettings?.availableGeminiModels)
-          ? parsed.aiSettings.availableGeminiModels
-          : [],
-        geminiCooldownUntil:
-          typeof parsed.aiSettings?.geminiCooldownUntil === 'number'
-            ? parsed.aiSettings.geminiCooldownUntil
-            : 0,
-        geminiCooldownReason: parsed.aiSettings?.geminiCooldownReason ?? '',
+        geminiApiKey: '',
+        geminiModel: '',
+        availableGeminiModels: [],
+        geminiCooldownUntil: 0,
+        geminiCooldownReason: '',
       },
       aiProgressReports: Array.isArray(parsed.aiProgressReports)
         ? parsed.aiProgressReports
