@@ -13,6 +13,12 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/ollama/, ''),
       },
+      '/api/gemini': {
+        target: 'https://generativelanguage.googleapis.com',
+        changeOrigin: true,
+        secure: true,
+        rewrite: (path) => path.replace(/^\/api\/gemini/, ''),
+      },
     },
   },
   preview: {
@@ -22,6 +28,12 @@ export default defineConfig({
         target: 'http://154.66.198.247:11434',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/ollama/, ''),
+      },
+      '/api/gemini': {
+        target: 'https://generativelanguage.googleapis.com',
+        changeOrigin: true,
+        secure: true,
+        rewrite: (path) => path.replace(/^\/api\/gemini/, ''),
       },
     },
   },

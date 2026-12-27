@@ -13,7 +13,17 @@ export const GEMINI_MODELS = [
   { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon (Paid Tier · Suy luận cao cấp nhất)' },
 ];
 
-const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+const GEMINI_DIRECT_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+
+function getGeminiApiBase(): string {
+  if (
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ) {
+    return '/api/gemini/v1beta/models';
+  }
+  return GEMINI_DIRECT_BASE;
+}
 
 export interface GeminiModelInfo {
   id: string;
@@ -34,7 +44,7 @@ export async function fetchGeminiModels(
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(`${GEMINI_API_BASE}?key=${encodeURIComponent(key)}&pageSize=100`, {
+    const res = await fetch(`${getGeminiApiBase()}?key=${encodeURIComponent(key)}&pageSize=100`, {
       method: 'GET',
       signal: controller.signal,
     });
@@ -131,15 +141,14 @@ export async function testGeminiConnection(
   }
 
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 12_000);
+  const timer = window.setTimeout(() => controller.abort(), 30_000);
   try {
-    const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    const url = `${getGeminiApiBase()}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }],
-        generationConfig: { maxOutputTokens: 8 },
+        contents: [{ role: 'user', parts: [{ text: 'Say OK' }] }],
       }),
       signal: controller.signal,
     });
@@ -231,7 +240,7 @@ export async function streamGeminiChat({
   };
 
   try {
-    const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
+    const url = `${getGeminiApiBase()}/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
     const payload: Record<string, unknown> = {
       contents,
       generationConfig: {
