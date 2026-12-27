@@ -170,11 +170,33 @@ export interface SavedInterviewSession {
   aiFollowUpMessages?: { role: 'user' | 'assistant'; content: string }[];
 }
 
+export type AIProviderUsed = 'gemini' | 'ollama';
+
 export interface OllamaSettings {
   baseUrl: string;
   useViteProxy: boolean;
   selectedModel: string;
   availableModels: string[];
+  /** Optional Google AI Studio Gemini API Key (stored locally in browser localStorage only) */
+  geminiApiKey?: string;
+  /** Preferred Gemini free-tier model (default: gemini-2.5-flash) */
+  geminiModel?: string;
+  /** Epoch ms until which Gemini is on cooldown after HTTP 429 / free-quota limit */
+  geminiCooldownUntil?: number;
+  /** Human-readable reason for the latest Gemini fallback */
+  geminiCooldownReason?: string;
+}
+
+export interface StudyContextSnapshot {
+  view: 'dashboard' | 'chapter' | 'labs' | 'interview' | 'flashcards';
+  chapterId?: number;
+  labId?: LabId;
+  interviewChapterId?: number;
+  note?: string;
+  chapterStatus?: ChapterStatus;
+  masteredCount: number;
+  inProgressCount: number;
+  weakFlashcardsCount: number;
 }
 
 export interface AIProgressReport {

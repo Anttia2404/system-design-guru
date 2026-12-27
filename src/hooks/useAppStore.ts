@@ -13,12 +13,17 @@ const STORAGE_KEY = 'sds_alex_xu_studio_v1';
 export const DEFAULT_OLLAMA_BASE_URL = 'http://154.66.198.247:11434';
 export const DEFAULT_OLLAMA_MODEL =
   'huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M';
+export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 
 export const DEFAULT_AI_SETTINGS: OllamaSettings = {
   baseUrl: DEFAULT_OLLAMA_BASE_URL,
   useViteProxy: true,
   selectedModel: DEFAULT_OLLAMA_MODEL,
   availableModels: [],
+  geminiApiKey: '',
+  geminiModel: DEFAULT_GEMINI_MODEL,
+  geminiCooldownUntil: 0,
+  geminiCooldownReason: '',
 };
 
 interface StoredState {
@@ -80,6 +85,13 @@ function loadInitialState(): StoredState {
         availableModels: Array.isArray(parsed.aiSettings?.availableModels)
           ? parsed.aiSettings.availableModels
           : [],
+        geminiApiKey: parsed.aiSettings?.geminiApiKey ?? '',
+        geminiModel: parsed.aiSettings?.geminiModel || DEFAULT_GEMINI_MODEL,
+        geminiCooldownUntil:
+          typeof parsed.aiSettings?.geminiCooldownUntil === 'number'
+            ? parsed.aiSettings.geminiCooldownUntil
+            : 0,
+        geminiCooldownReason: parsed.aiSettings?.geminiCooldownReason ?? '',
       },
       aiProgressReports: Array.isArray(parsed.aiProgressReports)
         ? parsed.aiProgressReports
@@ -245,7 +257,11 @@ export function useAppStore() {
       quizHistory: state.quizHistory,
       interviewSessions: state.interviewSessions,
       theme: state.theme,
-      aiSettings: state.aiSettings,
+      // Strip private Gemini API key from exported backup JSON for safety
+      aiSettings: {
+        ...state.aiSettings,
+        geminiApiKey: '',
+      },
       aiProgressReports: state.aiProgressReports,
       lastStudiedAt: state.lastStudiedAt,
     };

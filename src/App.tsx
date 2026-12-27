@@ -8,10 +8,12 @@ import { LabsHub } from './components/labs/LabsHub';
 import { MockInterviewMode } from './components/interview/MockInterviewMode';
 import { FlashcardsView } from './components/review/FlashcardsView';
 import { AISettingsModal, OllamaConnectionState } from './components/ai/AISettingsModal';
-import { getChapterById } from './data/chapters';
+import { StudyChatbotWidget } from './components/ai/StudyChatbotWidget';
+import { CHAPTERS, getChapterById } from './data/chapters';
+import { FLASHCARDS } from './data/flashcards';
 import { useAppStore } from './hooks/useAppStore';
 import { checkOllamaAndFetchModels, pickRecommendedModel } from './services/ollama';
-import { LabId } from './types';
+import { LabId, StudyContextSnapshot } from './types';
 
 export function App() {
   const {
@@ -140,6 +142,34 @@ export function App() {
       ? 'Mock Interview / 45-Minute Mode'
       : 'Review / Flashcards & Quiz';
 
+  const masteredCount = CHAPTERS.filter((c) => state.chapterStatus[c.id] === 'mastered').length;
+  const inProgressCount = CHAPTERS.filter((c) => state.chapterStatus[c.id] === 'in_progress').length;
+  const weakFlashcardsCount = FLASHCARDS.filter(
+    (c) => state.flashcardStatus[c.id] === 'needs_review'
+  ).length;
+
+  const studyContext: StudyContextSnapshot = {
+    view: activeView,
+    chapterId: activeView === 'chapter' ? activeChapter.id : undefined,
+    labId: activeView === 'labs' ? activeLab : undefined,
+    interviewChapterId: activeView === 'interview' ? interviewChapterId : undefined,
+    note: activeView === 'chapter' ? state.notes[activeChapter.id] ?? '' : undefined,
+    chapterStatus:
+      activeView === 'chapter' ? state.chapterStatus[activeChapter.id] ?? 'not_started' : undefined,
+    masteredCount,
+    inProgressCount,
+    weakFlashcardsCount,
+  };
+
+  const hasGeminiKey = Boolean(state.aiSettings.geminiApiKey?.trim());
+  const geminiInCooldown =
+    hasGeminiKey && (state.aiSettings.geminiCooldownUntil ?? 0) > Date.now();
+  const topbarAiLabel = hasGeminiKey
+    ? geminiInCooldown
+      ? `Ollama (Dự phòng)`
+      : `Gemini · ${(state.aiSettings.geminiModel || '2.5-flash').replace(/^gemini-/, '')}`
+    : state.aiSettings.selectedModel || 'Ollama Online';
+
   return (
     <div className="min-h-screen flex bg-white dark:bg-[#1c1e21] text-[#444444] dark:text-[#d8dce0]">
       <Sidebar
@@ -166,8 +196,8 @@ export function App() {
           onExportBackup={exportBackup}
           onImportBackup={importBackup}
           onResetAll={resetAllProgress}
-          ollamaState={ollamaState}
-          selectedModel={state.aiSettings.selectedModel}
+          ollamaState={hasGeminiKey && !geminiInCooldown ? 'online' : ollamaState}
+          selectedModel={topbarAiLabel}
           onOpenAISettings={() => setAiSettingsOpen(true)}
         />
 
@@ -207,6 +237,7 @@ export function App() {
               onNavigateChapter={openChapter}
               onOpenCommandPalette={() => setCommandOpen(true)}
               aiSettings={state.aiSettings}
+              onUpdateAISettings={updateAISettings}
               onOpenAISettings={() => setAiSettingsOpen(true)}
               theme={state.theme}
             />
@@ -261,6 +292,13 @@ export function App() {
           setOllamaState(st);
           setOllamaError(err);
         }}
+      />
+
+      <StudyChatbotWidget
+        studyContext={studyContext}
+        aiSettings={state.aiSettings}
+        onUpdateAISettings={updateAISettings}
+        onOpenAISettings={() => setAiSettingsOpen(true)}
       />
     </div>
   );

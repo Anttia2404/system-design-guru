@@ -41,6 +41,7 @@ interface ChapterReaderProps {
   onNavigateChapter: (chapterId: number) => void;
   onOpenCommandPalette: () => void;
   aiSettings: OllamaSettings;
+  onUpdateAISettings: (patch: Partial<OllamaSettings>) => void;
   onOpenAISettings: () => void;
   theme: 'light' | 'dark';
 }
@@ -106,6 +107,7 @@ export const ChapterReader: React.FC<ChapterReaderProps> = ({
   onNavigateChapter,
   onOpenCommandPalette,
   aiSettings,
+  onUpdateAISettings,
   onOpenAISettings,
   theme,
 }) => {
@@ -798,6 +800,7 @@ export const ChapterReader: React.FC<ChapterReaderProps> = ({
         chapter={chapter}
         userNote={note}
         aiSettings={aiSettings}
+        onUpdateAISettings={onUpdateAISettings}
         onOpenAISettings={onOpenAISettings}
       />
     </div>

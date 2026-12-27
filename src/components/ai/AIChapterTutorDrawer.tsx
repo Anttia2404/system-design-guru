@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Send, Square, Trash2, Settings2 } from 'lucide-react';
 import { Chapter, ChatMessage, OllamaSettings } from '../../types';
-import { streamOllamaChat, VIETNAMESE_COACH_SYSTEM_SUFFIX } from '../../services/ollama';
+import { VIETNAMESE_COACH_SYSTEM_SUFFIX } from '../../services/ollama';
+import { streamSmartAIChat } from '../../services/aiRouter';
 import { MarkdownRenderer } from '../common/MarkdownRenderer';
 
 interface AIChapterTutorDrawerProps {
@@ -10,6 +11,7 @@ interface AIChapterTutorDrawerProps {
   chapter: Chapter;
   userNote: string;
   aiSettings: OllamaSettings;
+  onUpdateAISettings: (patch: Partial<OllamaSettings>) => void;
   onOpenAISettings: () => void;
 }
 
@@ -25,6 +27,7 @@ export const AIChapterTutorDrawer: React.FC<AIChapterTutorDrawerProps> = ({
   chapter,
   userNote,
   aiSettings,
+  onUpdateAISettings,
   onOpenAISettings,
 }) => {
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([]);
@@ -78,8 +81,8 @@ ${VIETNAMESE_COACH_SYSTEM_SUFFIX}`;
     if (!trimmed || isStreaming) return;
     setError(null);
 
-    if (!aiSettings.selectedModel) {
-      setError('Chưa chọn model Ollama. Hãy mở AI Settings để kết nối và chọn model.');
+    if (!aiSettings.geminiApiKey?.trim() && !aiSettings.selectedModel) {
+      setError('Chưa nhập Gemini API Key và chưa chọn model Ollama. Hãy mở Cài đặt AI để cấu hình.');
       return;
     }
 
@@ -98,16 +101,17 @@ ${VIETNAMESE_COACH_SYSTEM_SUFFIX}`;
     ];
 
     try {
-      const reply = await streamOllamaChat({
+      const result = await streamSmartAIChat({
         settings: aiSettings,
         signal: controller.signal,
         timeoutMs: 60_000,
         messages: apiMessages,
         onChunk: (full) => setLiveReply(full),
+        onSettingsPatch: onUpdateAISettings,
       });
 
-      if (reply.trim()) {
-        setMessages([...nextHistory, { role: 'assistant', content: reply }]);
+      if (result.text.trim()) {
+        setMessages([...nextHistory, { role: 'assistant', content: result.text }]);
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
