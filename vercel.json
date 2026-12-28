@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/ollama.ts": {
+      "supportsCancellation": true
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/ollama/:path*",
+      "destination": "/api/ollama?path=:path*"
+    }
+  ]
+}
