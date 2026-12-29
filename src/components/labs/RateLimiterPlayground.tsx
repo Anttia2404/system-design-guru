@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Zap, Square } from 'lucide-react';
+import { LiveTelemetryChart } from '../common/LiveTelemetryChart';
 
 type Algo = 'token_bucket' | 'fixed_window';
 
@@ -26,6 +27,13 @@ export const RateLimiterPlayground: React.FC = () => {
 
   const [logs, setLogs] = useState<RequestLog[]>([]);
   const [stats, setStats] = useState({ allowed: 0, blocked: 0 });
+  const [autoTraffic, setAutoTraffic] = useState(false);
+  const [okHistory, setOkHistory] = useState<number[]>(() => Array(20).fill(0));
+  const [dropHistory, setDropHistory] = useState<number[]>(() => Array(20).fill(0));
+  const [tokenHistory, setTokenHistory] = useState<number[]>(() => Array(20).fill(5));
+  const tickCountsRef = useRef({ ok: 0, drop: 0 });
+  const tokensRef = useRef(tokens);
+  tokensRef.current = tokens;
   const reqIdRef = useRef(1);
 
   useEffect(() => {
@@ -85,16 +93,48 @@ export const RateLimiterPlayground: React.FC = () => {
       setWindowCount(currentCount);
     }
 
+    tickCountsRef.current.ok += allowedDelta;
+    tickCountsRef.current.drop += blockedDelta;
     setStats((s) => ({ allowed: s.allowed + allowedDelta, blocked: s.blocked + blockedDelta }));
     setLogs((prev) => [...newLogs.reverse(), ...prev].slice(0, 24));
   };
 
+  const sendRequestsRef = useRef(sendRequests);
+  sendRequestsRef.current = sendRequests;
+
+  // Live telemetry sampling every 900ms
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const { ok, drop } = tickCountsRef.current;
+      tickCountsRef.current = { ok: 0, drop: 0 };
+      setOkHistory((prev) => [...prev.slice(1), ok]);
+      setDropHistory((prev) => [...prev.slice(1), drop]);
+      setTokenHistory((prev) => [...prev.slice(1), Number(tokensRef.current.toFixed(1))]);
+    }, 900);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Optional auto traffic burst generator
+  useEffect(() => {
+    if (!autoTraffic) return;
+    const timer = window.setInterval(() => {
+      const burst = Math.random() > 0.6 ? 3 : 1;
+      sendRequestsRef.current(burst);
+    }, 650);
+    return () => window.clearInterval(timer);
+  }, [autoTraffic]);
+
   const handleReset = () => {
+    setAutoTraffic(false);
     setTokens(bucketCapacity);
     setWindowCount(0);
     setWindowTimeLeft(windowSeconds);
     setLogs([]);
     setStats({ allowed: 0, blocked: 0 });
+    tickCountsRef.current = { ok: 0, drop: 0 };
+    setOkHistory(Array(20).fill(0));
+    setDropHistory(Array(20).fill(0));
+    setTokenHistory(Array(20).fill(bucketCapacity));
   };
 
   const latestLog = logs[0];
@@ -148,6 +188,19 @@ export const RateLimiterPlayground: React.FC = () => {
               className="h-7 px-3 rounded bg-[#d12345] hover:bg-[#b81d3b] text-white text-xs font-bold transition-colors duration-150"
             >
               Send Burst (+5)
+            </button>
+            <button
+              type="button"
+              onClick={() => setAutoTraffic((v) => !v)}
+              className={`h-7 px-2.5 rounded text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                autoTraffic
+                  ? 'bg-[#212529] text-white'
+                  : 'bg-[#fef9e7] text-[#b45309] border border-[#fde68a] hover:border-[#d97706]'
+              }`}
+              title="Bật/tắt giả lập bão traffic liên tục để xem biểu đồ 200 vs 429"
+            >
+              {autoTraffic ? <Square className="w-3 h-3" /> : <Zap className="w-3 h-3" />}
+              {autoTraffic ? 'Dừng bão' : 'Bão Traffic'}
             </button>
             <button
               type="button"
@@ -382,6 +435,18 @@ export const RateLimiterPlayground: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Real-Time Throughput & Token Bucket Chart */}
+      <LiveTelemetryChart
+        title="Biểu đồ lưu lượng thời gian thực (200 OK vs 429 Throttled)"
+        subtitle="Bấm 'Bão Traffic' để xem thuật toán chặn tải đột biến trực tiếp"
+        maxY={Math.max(bucketCapacity, 8)}
+        series={[
+          { id: 'ok', label: '200 OK/s', color: '#45670d', values: okHistory },
+          { id: 'drop', label: '429 Blocked/s', color: '#e74c3c', values: dropHistory },
+          { id: 'tok', label: 'Tokens', color: '#d97706', values: tokenHistory },
+        ]}
+      />
 
       {/* Request Log */}
       <div className="space-y-2">

@@ -107,9 +107,14 @@ const Ch1FailoverVisual: React.FC = () => {
           Public IP
         </text>
 
-        {/* Animated Traffic Arrow: Users -> Load Balancer */}
-        <path d="M144 132 L242 132" stroke="#2c3e50" strokeWidth="2.4" className="rg-flow-dash" />
+        {/* Animated Traffic Arrow: Users -> Load Balancer + Traveling Packets */}
+        <path id="ch1-u-lb" d="M144 132 L242 132" stroke="#2c3e50" strokeWidth="2.4" className="rg-flow-dash" />
         <path d="M234 125 L245 132 L234 139" stroke="#2c3e50" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        {[0, 0.55].map((delay) => (
+          <circle key={`u-${delay}`} r="4.2" fill="#e74c3c" stroke="#ffffff" strokeWidth="1.5">
+            <animateMotion dur="1.1s" begin={`${delay}s`} repeatCount="indefinite" path="M144 132 L242 132" />
+          </circle>
+        ))}
 
         {/* CENTER: Coral-Red Load Balancer Router Box */}
         <g stroke="#2c3e50" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -132,10 +137,11 @@ const Ch1FailoverVisual: React.FC = () => {
           {server1Down ? '0% → S1 | 100% → S2' : '50% → S1 | 50% → S2'}
         </text>
 
-        {/* Arrows: Load Balancer -> Server 1 & Server 2 */}
+        {/* Arrows: Load Balancer -> Server 1 & Server 2 + Real Motion Packets */}
         {server1Down ? (
           <>
             <path d="M386 112 Q426 88 468 74" stroke="#cbd5e1" strokeWidth="2.2" strokeDasharray="4 4" />
+            <circle cx="430" cy="91" r="14" fill="none" stroke="#e74c3c" strokeWidth="1.8" className="rg-pulse-ring" />
             <circle cx="430" cy="91" r="11" fill="#e74c3c" stroke="#2c3e50" strokeWidth="2" />
             <path d="M426 87 L434 95 M434 87 L426 95" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" />
           </>
@@ -143,6 +149,9 @@ const Ch1FailoverVisual: React.FC = () => {
           <>
             <path d="M386 112 Q426 88 474 74" stroke="#45670d" strokeWidth="2.5" className="rg-flow-dash" />
             <path d="M466 69 L477 73 L469 81" stroke="#45670d" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <circle r="4" fill="#45670d" stroke="#ffffff" strokeWidth="1.4">
+              <animateMotion dur="1.25s" repeatCount="indefinite" path="M386 112 Q426 88 474 74" />
+            </circle>
           </>
         )}
 
@@ -150,9 +159,14 @@ const Ch1FailoverVisual: React.FC = () => {
           d="M386 146 Q426 168 474 176"
           stroke="#45670d"
           strokeWidth={server1Down ? '3.5' : '2.5'}
-          className="rg-flow-dash"
+          className={server1Down ? 'rg-flow-dash-fast' : 'rg-flow-dash'}
         />
         <path d="M467 169 L477 177 L465 182" stroke="#45670d" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        {(server1Down ? [0, 0.35, 0.7] : [0.3]).map((delay) => (
+          <circle key={`s2-${delay}`} r={server1Down ? '4.6' : '4'} fill="#45670d" stroke="#ffffff" strokeWidth="1.4">
+            <animateMotion dur={server1Down ? '0.95s' : '1.25s'} begin={`${delay}s`} repeatCount="indefinite" path="M386 146 Q426 168 474 176" />
+          </circle>
+        ))}
 
         {/* RIGHT TOP: Web Server 1 Rack */}
         <g
@@ -166,8 +180,8 @@ const Ch1FailoverVisual: React.FC = () => {
           {/* Rack slots */}
           <rect x="12" y="14" width="66" height="14" rx="3" fill="#ffffff" />
           <rect x="12" y="34" width="66" height="14" rx="3" fill="#ffffff" />
-          <circle cx="22" cy="21" r="2.6" fill={server1Down ? '#e74c3c' : '#45670d'} stroke="none" />
-          <circle cx="22" cy="41" r="2.6" fill={server1Down ? '#cbd5e1' : '#f6c667'} stroke="none" />
+          <circle cx="22" cy="21" r="2.6" fill={server1Down ? '#e74c3c' : '#45670d'} stroke="none" className={server1Down ? undefined : 'rg-led-blink'} />
+          <circle cx="22" cy="41" r="2.6" fill={server1Down ? '#cbd5e1' : '#f6c667'} stroke="none" className={server1Down ? undefined : 'rg-led-blink-delay'} />
           <line x1="32" y1="21" x2="68" y2="21" strokeWidth="2" />
           <line x1="32" y1="41" x2="68" y2="41" strokeWidth="2" />
           {/* Status badge */}
@@ -197,8 +211,8 @@ const Ch1FailoverVisual: React.FC = () => {
           <rect x="0" y="0" width="152" height="74" rx="8" fill="#eef7ee" />
           <rect x="12" y="14" width="66" height="14" rx="3" fill="#ffffff" />
           <rect x="12" y="34" width="66" height="14" rx="3" fill="#ffffff" />
-          <circle cx="22" cy="21" r="2.6" fill="#45670d" stroke="none" />
-          <circle cx="22" cy="41" r="2.6" fill="#f6c667" stroke="none" />
+          <circle cx="22" cy="21" r="2.6" fill="#45670d" stroke="none" className="rg-led-blink" />
+          <circle cx="22" cy="41" r="2.6" fill="#f6c667" stroke="none" className="rg-led-blink-delay" />
           <line x1="32" y1="21" x2="68" y2="21" strokeWidth="2" />
           <line x1="32" y1="41" x2="68" y2="41" strokeWidth="2" />
           <circle cx="130" cy="24" r="12" fill="#a8e6cf" />
@@ -270,18 +284,24 @@ const Ch1CacheCdnVisual: React.FC = () => {
           </text>
         </g>
 
-        {/* Arrow 1: Web -> Redis */}
+        {/* Arrow 1: Web -> Redis + Live Request Packet */}
         <path d="M158 76 L266 76" stroke="#2c3e50" strokeWidth="2.4" className="rg-flow-dash" />
         <path d="M258 70 L269 76 L258 82" stroke="#2c3e50" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <circle r="4" fill="#2c3e50" stroke="#ffffff" strokeWidth="1.4">
+          <animateMotion dur="1.3s" repeatCount="indefinite" path="M158 76 L266 76" />
+        </circle>
         <text x="212" y="66" textAnchor="middle" fill="#7f8c8d" fontSize="10" fontFamily="monospace">
           1. get(user:42)
         </text>
 
-        {/* Return Arrow on Cache Hit */}
+        {/* Return Arrow on Cache Hit + Fast Green Return Packet */}
         {cacheHit && (
           <>
-            <path d="M268 106 L160 106" stroke="#45670d" strokeWidth="2.8" className="rg-flow-dash" />
+            <path d="M268 106 L160 106" stroke="#45670d" strokeWidth="2.8" className="rg-flow-dash-fast" />
             <path d="M168 100 L157 106 L168 112" stroke="#45670d" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            <circle r="4.4" fill="#45670d" stroke="#ffffff" strokeWidth="1.5">
+              <animateMotion dur="0.9s" begin="0.4s" repeatCount="indefinite" path="M268 106 L160 106" />
+            </circle>
             <text x="212" y="123" textAnchor="middle" fill="#45670d" fontSize="10.5" fontFamily="monospace" fontWeight="700">
               ✓ HIT (~0.5ms)
             </text>
@@ -314,17 +334,23 @@ const Ch1CacheCdnVisual: React.FC = () => {
           </text>
         </g>
 
-        {/* Arrow 2 on Miss: Redis -> Database Cylinder + Backfill */}
+        {/* Arrow 2 on Miss: Redis -> Database Cylinder + Backfill with Motion Packets */}
         {!cacheHit ? (
           <>
             <path d="M412 76 L512 76" stroke="#e74c3c" strokeWidth="2.6" className="rg-flow-dash" />
             <path d="M504 70 L515 76 L504 82" stroke="#e74c3c" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <circle r="4.2" fill="#e74c3c" stroke="#ffffff" strokeWidth="1.4">
+              <animateMotion dur="1.4s" repeatCount="indefinite" path="M412 76 L512 76" />
+            </circle>
             <text x="462" y="66" textAnchor="middle" fill="#e74c3c" fontSize="10" fontFamily="monospace" fontWeight="700">
               2. MISS → Đọc DB
             </text>
             {/* Backfill arc */}
             <path d="M518 112 Q462 146 410 112" stroke="#f39c12" strokeWidth="2.4" className="rg-flow-dash" />
             <path d="M416 121 L408 111 L421 111" stroke="#f39c12" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <circle r="4.2" fill="#f39c12" stroke="#ffffff" strokeWidth="1.4">
+              <animateMotion dur="1.6s" begin="0.7s" repeatCount="indefinite" path="M518 112 Q462 146 410 112" />
+            </circle>
             <text x="462" y="144" textAnchor="middle" fill="#b45309" fontSize="10" fontFamily="monospace" fontWeight="700">
               3. Nạp vào Cache
             </text>
@@ -453,13 +479,22 @@ const Ch1ShardingVisual: React.FC = () => {
                 strokeDasharray={active ? undefined : '4 4'}
               />
               {active && (
-                <path
-                  d={`M${cx - 6} 118 L${cx} 129 L${cx + 6} 118`}
-                  stroke="#e74c3c"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                <>
+                  <path
+                    d={`M${cx - 6} 118 L${cx} 129 L${cx + 6} 118`}
+                    stroke="#e74c3c"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <circle r="4.5" fill="#e74c3c" stroke="#ffffff" strokeWidth="1.5">
+                    <animateMotion
+                      dur="1.15s"
+                      repeatCount="indefinite"
+                      path={`M335 66 Q335 102 ${cx} 126`}
+                    />
+                  </circle>
+                </>
               )}
 
               {/* Drawn DB Cylinder */}

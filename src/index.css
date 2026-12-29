@@ -94,16 +94,98 @@
   background-color: #202327;
 }
 
-/* Gentle animated dashed flow arrows for interactive Refactoring.Guru SVG figures */
+/* Gentle animated dashed flow arrows & vivid visual primitives */
 @keyframes rg-dash-flow {
   to {
     stroke-dashoffset: -22;
   }
 }
 
+@keyframes rg-led-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes rg-pulse-halo {
+  0% { transform: scale(1); opacity: 0.65; }
+  70% { transform: scale(1.45); opacity: 0; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+@keyframes rg-float-soft {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
 .rg-flow-dash {
   stroke-dasharray: 6 5;
-  animation: rg-dash-flow 1.2s linear infinite;
+  animation: rg-dash-flow 1.1s linear infinite;
+}
+
+.rg-flow-dash-fast {
+  stroke-dasharray: 6 4;
+  animation: rg-dash-flow 0.6s linear infinite;
+}
+
+.rg-led-blink {
+  animation: rg-led-blink 1.6s ease-in-out infinite;
+}
+
+.rg-led-blink-delay {
+  animation: rg-led-blink 1.6s ease-in-out 0.6s infinite;
+}
+
+.rg-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rg-pulse-halo 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.rg-float-soft {
+  animation: rg-float-soft 2.6s ease-in-out infinite;
+}
+
+/* Interactive Mermaid SVG visual enhancements */
+.mmd-interactive-svg .node {
+  cursor: pointer;
+  transition: opacity 220ms ease, filter 220ms ease;
+}
+
+.mmd-interactive-svg .node:hover {
+  filter: drop-shadow(0 4px 10px rgba(231, 76, 60, 0.28));
+}
+
+.mmd-interactive-svg .node.mmd-node-dimmed {
+  opacity: 0.28;
+}
+
+.mmd-interactive-svg .node.mmd-node-active {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 10px rgba(231, 76, 60, 0.55));
+}
+
+.mmd-interactive-svg path.mmd-edge-flowing,
+.mmd-interactive-svg line.mmd-edge-flowing {
+  stroke-dasharray: 7 5;
+  animation: rg-dash-flow 1.3s linear infinite;
+}
+
+.mmd-interactive-svg path.mmd-edge-dimmed,
+.mmd-interactive-svg line.mmd-edge-dimmed {
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-flow-dash,
+  .rg-flow-dash-fast,
+  .rg-led-blink,
+  .rg-led-blink-delay,
+  .rg-pulse-ring,
+  .rg-float-soft,
+  .mmd-interactive-svg path.mmd-edge-flowing,
+  .mmd-interactive-svg line.mmd-edge-flowing {
+    animation: none !important;
+  }
 }
 
 /* Brand coral accent for range sliders */
